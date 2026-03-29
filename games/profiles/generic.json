@@ -1,0 +1,10 @@
+{
+  "game_name": "generic",
+  "window_title": "Generic Game Window",
+  "reward_strategy": "delta",
+  "score_region": [0.0, 0.0, 0.2, 0.2],
+  "gameover_template": "",
+  "action_space": "custom",
+  "frame_skip": 4,
+  "notes": "Generic template for new games."
+}

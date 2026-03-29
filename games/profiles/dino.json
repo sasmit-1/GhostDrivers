@@ -1,0 +1,10 @@
+{
+  "game_name": "dino",
+  "window_title": "dino",
+  "reward_strategy": "auto",
+  "score_region": [0.5, 0.0, 1.0, 0.15],
+  "gameover_template": "",
+  "action_space": "jump_only",
+  "frame_skip": 4,
+  "notes": "Chrome/Brave/Edge dino game. Partial-matches any window with 'dino' in the title. Strategy 'auto' gives +0.1 survival reward per step. Works with chrome://dino, brave://dino, or dino-chrome.com."
+}

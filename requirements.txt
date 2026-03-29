@@ -1,0 +1,27 @@
+# Core ML
+stable-baselines3[extra]>=2.0.0
+torch>=2.0.0
+gymnasium>=0.29.0
+
+# Computer Vision
+opencv-python>=4.8.0
+easyocr>=1.7.0
+mss>=9.0.0
+Pillow>=10.0.0
+
+# Input Control
+pyautogui>=0.9.54
+pydirectinput>=1.0.4   # Windows only
+keyboard>=0.13.5       # For F12 listener
+pygetwindow>=0.0.9     # Windows window detection
+
+# Dashboard Backend
+fastapi>=0.104.0
+uvicorn>=0.24.0
+websockets>=12.0
+
+# Utilities
+numpy>=1.24.0
+dataclasses-json>=0.6.0
+rich>=13.0.0            # Beautiful terminal output
+click>=8.1.0            # CLI argument parsing
