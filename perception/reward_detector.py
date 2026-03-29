@@ -25,6 +25,7 @@ class RewardDetector:
         self.last_score = 0
         self.last_frame = None
         self._step_counter = 0
+        self.frozen_frames = 0
 
         # Only load OCR for the explicit OCR strategy — it's far too slow
         # for the "auto" fallback on a CPU laptop.
@@ -85,18 +86,32 @@ class RewardDetector:
     # ------------------------------------------------------------------ #
 
     def _detect_gameover(self, frame: np.ndarray) -> bool:
-        if self.gameover_template is None:
-            return False
-
         gray = self._to_gray(frame)
-        # Template needs to be smaller than the image
-        if (gray.shape[0] < self.gameover_template.shape[0] or
-                gray.shape[1] < self.gameover_template.shape[1]):
-            return False
 
-        res = cv2.matchTemplate(gray, self.gameover_template, cv2.TM_CCOEFF_NORMED)
-        _, max_val, _, _ = cv2.minMaxLoc(res)
-        return max_val > 0.8
+        # 1. Template matching explicit gameover screen if provided
+        if self.gameover_template is not None:
+            # Template needs to be smaller than the image
+            if (gray.shape[0] >= self.gameover_template.shape[0] and
+                    gray.shape[1] >= self.gameover_template.shape[1]):
+                res = cv2.matchTemplate(gray, self.gameover_template, cv2.TM_CCOEFF_NORMED)
+                _, max_val, _, _ = cv2.minMaxLoc(res)
+                if max_val > 0.8:
+                    return True
+
+        # 2. Motion-freeze fallback (for games like Dino)
+        if self.last_frame is not None:
+            last_gray = self._to_gray(self.last_frame)
+            if last_gray.shape == gray.shape:
+                diff = cv2.absdiff(gray, last_gray)
+                if np.mean(diff) < 0.5:
+                    self.frozen_frames += 1
+                else:
+                    self.frozen_frames = 0
+                    
+                if self.frozen_frames > 5:
+                    return True
+
+        return False
 
     # ------------------------------------------------------------------ #
     #  Main API                                                           #
@@ -146,3 +161,6 @@ class RewardDetector:
         self.last_score = 0
         self.last_frame = None
         self._step_counter = 0
+        self.frozen_frames = 0
+        if self.ocr:
+            self.ocr.reset()

@@ -17,6 +17,12 @@ class OCRScorer:
         self.last_valid_score = 0
         self.last_raw_text = ""
 
+    def reset(self):
+        """Reset internal state, usually called at the beginning of an episode."""
+        self.last_valid_score = 0
+        self.last_raw_text = ""
+
+
     def _preprocess_for_ocr(self, img: np.ndarray) -> np.ndarray:
         """
         Enhances the image for better OCR accuracy.
@@ -66,8 +72,13 @@ class OCRScorer:
         if numeric_str:
             try:
                 score = int(numeric_str)
-                # Implement sanity check: score shouldn't jump outrageously or go down maliciously
-                # but we'll trust OCR for now.
+                # Sanity check: score shouldn't jump outrageously or go down maliciously
+                if score < self.last_valid_score:
+                    return self.last_valid_score
+                
+                if self.last_valid_score > 0 and (score - self.last_valid_score) > 1000:
+                    return self.last_valid_score
+                    
                 self.last_valid_score = score
                 return score
             except ValueError:
